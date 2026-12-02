@@ -100,7 +100,8 @@ class procarSTplot():
             s=50,
             marker='.',
             cmap='seismic',
-            norm=colors.Normalize(-0.5, 0.5),
+            # norm=colors.Normalize(-0.5, 0.5),
+            norm=colors.Normalize(-1, 1),
             alpha=1.0,
             edgecolor='none',
         )
@@ -162,7 +163,7 @@ class procarSTplot():
 
         BANDoutput_3D = (new_kx, new_ky, new_BandEnergy)
         
-        self.new_kx, self.new_ky = new_ky, new_kx
+        self.new_kx, self.new_ky = new_kx, new_ky
         self.new_BandEnergy      = new_BandEnergy
         
         return BANDoutput_3D_Original, BANDoutput_3D
@@ -170,7 +171,7 @@ class procarSTplot():
 # ==========
     def Read_band_contour(self):
         wanted_E       = self.wanted_E
-        new_ky, new_kx = self.new_kx, self.new_ky
+        new_kx, new_ky = self.new_kx, self.new_ky
         new_BandEnergy = self.new_BandEnergy
         
         Tools.Check_out_Word("#>>>>> Read band contour <<<<<#")
@@ -185,8 +186,24 @@ class procarSTplot():
             plt.axis("equal")
             plt.close()
 
-            Con_xData.append(Con.get_paths()[0].vertices[:, 0])
-            Con_yData.append(Con.get_paths()[0].vertices[:, 1])
+            paths = Con.get_paths()
+            if len(paths) > 0:
+                path = paths[0]
+                verts = path.vertices
+                if path.codes is not None:
+                    verts = verts.copy()
+                    moveto_idx = np.where(path.codes == path.MOVETO)[0]
+                    close_idx = np.where(path.codes == path.CLOSEPOLY)[0]
+                    for c_i in close_idx:
+                        start_i = moveto_idx[moveto_idx < c_i][-1]
+                        verts[c_i] = verts[start_i]
+                    split_idx = moveto_idx[moveto_idx > 0]
+                    verts = np.insert(verts, split_idx, np.nan, axis=0)
+                Con_xData.append(verts[:, 0])
+                Con_yData.append(verts[:, 1])
+            else:
+                Con_xData.append(np.array([]))
+                Con_yData.append(np.array([]))
 
         self.Con_xData, self.Con_yData = Con_xData, Con_yData
         self.Con_Array = Con_Array
@@ -344,7 +361,7 @@ class procarSTplot():
             plt.plot(xData[i], yData[i], **kwargs_plot1)
             plt.scatter(xData[i], yData[i], c=proj, **kwargs_plot2)
             
-        plt.axis("equal")
+        plt.axis("scaled")
         
         if xboundary is not None:
             plt.xlim(xboundary[0], xboundary[1])
