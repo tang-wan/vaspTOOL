@@ -9,10 +9,11 @@ from itertools import groupby
 def _Info_POSCARRead():
     print("=====")
     print("We have the following methods:")
-    methodList = ("LayerHeight()", 
+    methodList = ("NormalReturn",
+                  "LayerHeight()", 
                   "AtomDistance(TargetAtom_1, TargetAtom_2, p=(False, False))", 
                   "AtomAngle(TargetAtom_1, TargetAtom_2, TargetAtom_3, p=(False, False, False))",
-                  "HighSymmPoint(type='hex')"
+                  "HighSymmPoint(type='hex')",
                   "BZanalysis(self, type='hex')"
                   )
     for name in methodList:
@@ -65,6 +66,9 @@ class POSCARRead():
         self.Constant_a1, self.Constant_a2, self.Constant_a3 = Constant_a1, Constant_a2, Constant_a3
         self.AtomPos_Cart = AtomPos_Cart
         self.AtomPos_Frac = AtomPos_Frac
+
+    def NormalReturn(self):
+        return np.array([self.Vector_a1, self.Vector_a2, self.Vector_a3]), np.array([self.Constant_a1, self.Constant_a2, self.Constant_a3]), self.AtomPos_Cart
 
     def _ReadPos(self, TargetAtom_1, TargetAtom_2, p=(False, False)):
         Vector_a1, Vector_a2, Vector_a3 = self.Vector_a1, self.Vector_a2, self.Vector_a3
@@ -163,6 +167,7 @@ class POSCARRead():
         Vector_b1 = np.cross(Vector_a2, Vector_a3)/Volume
         Vector_b2 = np.cross(Vector_a3, Vector_a1)/Volume
         Vector_b3 = np.cross(Vector_a1, Vector_a2)/Volume
+        
         if type=="hex":
             G0=np.array([self.G0@Vector_b1, self.G0@Vector_b2, self.G0@Vector_b3])
 
