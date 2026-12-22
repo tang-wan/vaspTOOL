@@ -1,0 +1,53 @@
+System = scf_ncl-templates
+
+# Parallelization
+  KPAR     = 1
+  NCORE    = 1
+
+# General
+  ISTART   = 0        # Job: 0-new  1-cont  2-samecut
+  ICHARG   = 11       # initial charge density: 1-file 2-atom 10-cons 11-DOS
+  LWAVE    = FALSE.   # write WAVECAR
+  LORBIT   = 11       # Write DOSCAR and lm-decomposed PROCAR
+  LORBMOM  = TRUE.    # Orbital Moment
+
+# Magnetism
+  ISPIN    = 2        # Spin polarize: 1-No 2-Yes
+  LNONCOLLINEAR = T
+  SAXIS    =  0 0 1
+  MAGMOM   = 0.0 0.0 5.0 \
+            0.0 0.0 -5.0 \ 
+            0.0 0.0 0.2 \ 
+            0.0 0.0 -0.2 \ 
+            0.0 0.0 0.2 \ 
+            0.0 0.0 -0.2 \ 
+
+# Precision
+  PREC     = Accurate # Options: Normal or Accurate
+  ENCUT    = 500      # Kinetic energy cutoff in eV (default = max(ENMAX))
+  ISMEAR   = 0        # Partial occupancies for each orbital (check doc to use!)
+  SIGMA    = 0.03     # Width of the smearing in eV (0.03~0.05)
+
+# Electronic relaxation (ESC)
+  NELM     = 400      # Max number of ESC steps
+  EDIFF    = 1e-8     # Stopping criteria for ESC in eV (default = 1e-4)
+
+  # EMIN     = -6
+  # EMAX     =  4
+  # NEDOS    = 4001
+  NBANDS   = 60
+
+#--------------------------------------
+# Spin-orbit coupling (v2.1)
+  LSORBIT  = .TRUE.
+  LMAXMIX  = 4
+  ISYM     = -1
+  GGA_COMPAT = .FALSE.
+
+#--------------------------------------
+# Mixer
+  AMIX     = 0.2
+  BMIX     = 0.00001
+  AMIX_MAG = 0.8
+  BMIX_MAG = 0.00001
+

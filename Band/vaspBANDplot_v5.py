@@ -454,12 +454,27 @@ class procarBNADplot():
         plt.figure(figsize=(5, 4))
         plt.title(Title)
         for i in range(self.nband):
-            dB = np.abs(B_data[i]-B_data[i-1])
-            dBBool = np.all(dB<1e-2)
-            if dBBool:
-                proj = PlotData[i] + PlotData[i-1]
-            else:
-                proj =  PlotData[i]
+            ## -----------------------------------------
+            # dB = np.abs(B_data[i]-B_data[i-1])
+            # dBBool = np.all(dB<3e-3)
+            # if dBBool:
+            #     proj = PlotData[i] + PlotData[i-1]
+            # else:
+            #     proj =  PlotData[i]
+            ## -----------------------------------------
+            # proj = PlotData[i].copy()
+            # if i > 0:
+            #     deg_prev = np.abs(B_data[i] - B_data[i-1]) < 3e-3
+            #     proj[deg_prev] += PlotData[i-1][deg_prev]
+            # if i < self.nband - 1:
+            #     deg_next = np.abs(B_data[i] - B_data[i+1]) < 3e-3
+            #     proj[deg_next] += PlotData[i+1][deg_next]
+            ## -----------------------------------------
+            deg_mask = np.abs(B_data - B_data[i]) < 3e-3
+            proj = np.sum(PlotData * deg_mask, axis=0) / np.sum(deg_mask, axis=0)
+            ## -----------------------------------------
+            # proj =  PlotData[i]
+            ## -----------------------------------------
             plt.plot(K_path, B_data[i], **kwargs_plot1)
             plt.scatter(K_path, B_data[i], c=proj, **kwargs_plot2)
             
@@ -474,3 +489,117 @@ class procarBNADplot():
         plt.colorbar()
         plt.show()
 # >>>>>>>>>> <<<<<<<<<<
+
+if __name__=="__main__":
+    Ef = 1.6746
+    title = "MnF2_SOC"
+    band = procarBNADplot(FilePath='./MnF2_Band-soc_Examp', fermiEnergy=Ef, PROCARtype='vasp')
+
+    atom1 = tuple(range(0, 2))
+    atom2 = tuple(range(2, 6))
+    # ==========
+    band.Read_AllData_projectionData()
+    # ==========
+    (K_path, B_data),(L_label, L_ticks), kwargs_plot1 = band.Read_AllData_Band()
+    print("# ==========")
+    Ev, Ec, Eg = band.Find_BandGap()
+    print("# ==========")
+    # ==========
+    plt.figure(figsize=(5, 6))
+    for i in range(len(B_data)):
+        plt.plot(K_path, B_data[i], **kwargs_plot1)
+    plt.ylabel(r"$E-E_F$ (eV)", fontsize=14)
+    plt.xlim(np.min(K_path), np.max(K_path))
+    plt.vlines(x=L_ticks, ymin=-30, ymax=30, colors=color[-1])
+    plt.hlines(y=(0, ), xmin=-1, xmax=2, color="gray")
+    plt.ylim(-7.0, 6.0)
+    plt.xticks(ticks=L_ticks, labels=L_label)
+    plt.show()
+    # ==========
+    BANDoutput_1D_Original, BANDoutput_1D = band.Edit_interpolation_1DBand(multiplier=10)
+    # ==========
+    ##! Spin
+    ybc = (-2.0, 0.0)
+    # -----
+    # plotType = (1, "Sx")
+    # plotType = (2, "Sy")
+    plotType = (3, "Sz")
+    # -----
+    projData, kwargs_plot2 = band.Read_SpinData_projectionData(spinList=(plotType[0],))
+    # kwargs_plot2['alpha']=0.8
+    band.Plot_projectTools(projData[0], kwargs_plot1, kwargs_plot2, 
+                        plotType[1], 
+                        yboundary=ybc
+                        )
+    # ==========
+    ##! Orbital
+    ybc = (-2.0, 0.0)
+    # -----
+    projData, kwargs_plot2 = band.Read_OrbitalData_projectionData(orbitalList=(4, 5, 6, 7, 8), table=1)
+    band.Plot_projectTools(projData[0], 
+                        kwargs_plot1, kwargs_plot2, 
+                        title + r" ($d$)", 
+                        yboundary=ybc,
+                        )
+
+    projData, kwargs_plot2 = band.Read_OrbitalData_projectionData(orbitalList=(1, 2, 3), table=0)
+    band.Plot_projectTools(projData[0], 
+                            kwargs_plot1, kwargs_plot2, 
+                            title + r" ($p$)", 
+                            yboundary=ybc
+                            )
+    # ==========
+    ##! Orbital comp
+    ybc = (-1.0, 0.0)
+    # -----
+    projData, kwargs_plot2 = band.Read_OrbitalCompData_projectionData(orbitList1=(4, 5, 6, 7, 8),
+                                                                    orbitList2=(1, 2, 3),
+                                                                    type="1-2")
+    # kwargs_plot1["alpha"]=0.4
+    band.Plot_projectTools(projData[0], 
+                            kwargs_plot1, kwargs_plot2, 
+                            title + r" ($d-p$)", 
+                            yboundary=ybc
+                            )
+    # ==========
+    ##! Atom
+    ybc = (-1.0, 0.0)
+    # -----
+    projData, kwargs_plot2 = band.Read_AtomData_projectionData(atomList=atom1)
+    band.Plot_projectTools(projData[0], 
+                            kwargs_plot1, kwargs_plot2, 
+                            title + " (Mn)", 
+                            yboundary=ybc
+                            )
+    projData, kwargs_plot2 = band.Read_AtomData_projectionData(atomList=atom2)
+    band.Plot_projectTools(projData[0], 
+                            kwargs_plot1, kwargs_plot2, 
+                            title + " (F)", 
+                            yboundary=ybc
+                            )
+    # ==========
+    ##! Atom comp
+    ybc = (-2.0, 0.0)
+    # -----
+    projData, kwargs_plot2 = band.Read_AtomCompData_projectionData(atomList1=(atom1[0],),
+                                                                    atomList2=(atom1[1],),
+                                                                    type="1-2")
+    band.Plot_projectTools(projData[0], 
+                            kwargs_plot1, kwargs_plot2, 
+                            title + " (Mn1-Mn2)", 
+                            yboundary=ybc
+                            )
+    # ==========
+    ##! Custom
+    ybc = (-2.0, 0.0)
+    # -----
+    projData, (kwargs_plot_s, kwargs_plot_o) = band.Read_Custom_projectionData(atomList=atom1[0],  
+                                                                                orbitalList=(0, 1, 2, 3, 4, 5, 6, 7, 8),
+                                                                                spinList=(3,)
+                                                                                )
+    band.Plot_projectTools(projData[0], kwargs_plot1, kwargs_plot_s, 
+                            "Mn1, Sz, all orbit", 
+                            yboundary=ybc,
+                            # xboundary=(L_ticks[0], L_ticks[2])
+                            )
+    

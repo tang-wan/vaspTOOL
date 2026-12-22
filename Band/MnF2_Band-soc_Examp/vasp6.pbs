@@ -1,0 +1,25 @@
+#!/bin/bash
+#=============================================#
+# Job Name
+
+#PBS -N MnF2-Bulk-AFM_band-00xz
+
+#---------------------------------------------#
+# Running machine (ppn: process per node)
+
+#PBS -l nodes=dl2x:ppn=28
+
+#---------------------------------------------#
+# Setup environment variable
+# Use `module avail` to see more
+
+module purge
+module load vasp/6.2.0
+#module load vasp/6.2.0_IOPTCELL
+
+#=============================================#
+
+cd $PBS_O_WORKDIR
+
+# available: vasp_gam | vasp_ncl | vasp_std
+mpirun vasp_ncl
