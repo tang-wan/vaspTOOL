@@ -135,12 +135,12 @@ class INCAR:
     def vdw(self):
         block = (
             "# Nonlocal vdW-DF functionals (optB86b-vdW)\n"
-            " GGA      = MK\n"
-            " PARAM1   = 0.1234\n"
-            " PARAM2   = 1.0\n"
-            " AGGAC    = 0.0\n"
-            " LUSE_VDW = .TRUE.\n"
-            " LASPH    = .TRUE.\n"
+            "  GGA      = MK\n"
+            "  PARAM1   = 0.1234\n"
+            "  PARAM2   = 1.0\n"
+            "  AGGAC    = 0.0\n"
+            "  LUSE_VDW = .TRUE.\n"
+            "  LASPH    = .TRUE.\n"
         )
         self.custom_block.append(block)
 
@@ -159,9 +159,9 @@ class INCAR:
         block = (
             "#--------------------------------------\n"
             "# Mixer\n"
-            f"  AMIX     = {amix}\n"
+           f"  AMIX     = {amix}\n"
             "  BMIX     = 0.00001\n"
-            f"  AMIX_MAG = {amix_mag}\n"
+           f"  AMIX_MAG = {amix_mag}\n"
             "  BMIX_MAG = 0.00001\n"
         )
         self.custom_block.append(block)
@@ -208,7 +208,8 @@ class INCAR:
         out_path = Path(filepath)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         content = "\n".join(self.custom_block)
-        out_path.write_text(content, encoding="utf-8", newline="\n")
+        with out_path.open("w", encoding="utf-8", newline="\n") as f:
+            f.write(content)
         print(f"Successfully writing {out_path}")
 
 
